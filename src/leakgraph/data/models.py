@@ -20,6 +20,7 @@ class Identity:
     username: Optional[str] = None
     password: Optional[str] = None
     recovery_phone: Optional[str] = None
+    ip_address: Optional[str] = None  # New attribute
     breach_source: Optional[str] = None
 
     def to_dict(self) -> Dict:
@@ -28,6 +29,7 @@ class Identity:
             'username': self.username,
             'password': self.password,
             'recovery_phone': self.recovery_phone,
+            'ip_address': self.ip_address,
             'breach_source': self.breach_source
         }
 
@@ -52,6 +54,7 @@ class DataIngestionService:
                 username=row.get('username'),
                 password=row.get('password'),
                 recovery_phone=row.get('recovery_phone'),
+                ip_address=row.get('ip_address'),  # New field
                 breach_source=breach_name
             )
             identities.append(identity)

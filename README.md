@@ -4,13 +4,13 @@ LeakGraph is an OSINT and cybersecurity analysis tool that maps hidden connectio
 
 ## Features
 
-- **Data Ingestion**: Load breach data from CSV files.
-- **Identity Correlation**: Detect relationships between identities based on shared attributes.
+- **Data Ingestion**: Load breach data from CSV files (supports email, username, password, recovery_phone, ip_address).
+- **Identity Correlation**: Detect relationships using exact matches, fuzzy matches (e.g., similar usernames), or hybrid strategies.
 - **Graph Visualization**: Generate static and interactive graphs of breach connections.
 - **Risk Analysis**: Identify high-risk identities with many connections.
+- **API Integration**: Check breaches via BreachDirectory or HaveIBeenPwned APIs.
 - **Modular Architecture**: Built with SOLID principles and design patterns for extensibility.
-- **Web UI**: Simple Streamlit app for uploading and visualizing data.
-- **API**: FastAPI endpoints for programmatic access.
+- **Web UI**: Simple Streamlit app for uploading data, querying APIs, and visualizing graphs.
 
 ## Installation
 
@@ -62,6 +62,19 @@ uvicorn leakgraph.api.endpoints:app --reload
 Endpoints:
 - `POST /load-data`: Load identities and correlations.
 - `GET /high-risk`: Get high-risk nodes.
+
+## API Integration
+
+LeakGraph integrates with free APIs for real-time breach checks. Users can switch between them.
+
+- **BreachDirectory (via RapidAPI)**: Free tier available. Uses the provided key; sign up at [RapidAPI](https://rapidapi.com/breachdirectory/api/breachdirectory) for your own.
+- **HaveIBeenPwned**: Free for personal use (rate-limited). Get API key at [haveibeenpwned.com](https://haveibeenpwned.com/API/Key).
+
+Replace API keys in `src/leakgraph/api/endpoints.py` and `src/leakgraph/ui/app.py`.
+
+### Usage
+- **API Endpoint**: `GET /check-breach/{account}?api=breachdirectory` (or `haveibeenpwned`)
+- **Web UI**: Select API and enter account to check breaches.
 
 ## Project Structure
 

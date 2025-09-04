@@ -5,7 +5,7 @@ Orchestrates the entire process.
 """
 
 from .data.models import DataIngestionService, Identity
-from .core.correlation import CorrelationEngine, ExactMatchStrategy
+from .core.correlation import CorrelationEngine, ExactMatchStrategy, FuzzyMatchStrategy, HybridMatchStrategy
 from .graph.builder import GraphBuilder, GraphAnalyzer
 from .visualization.plotter import GraphVisualizer
 from .utils.config import ensure_dirs
@@ -17,7 +17,7 @@ def main():
     service = DataIngestionService()
     identities = service.load_from_csv('data/sample_breaches.csv', 'Sample')
     
-    engine = CorrelationEngine(ExactMatchStrategy())
+    engine = CorrelationEngine(HybridMatchStrategy())  # Use hybrid for better accuracy
     correlations = engine.process(identities)
     
     builder = GraphBuilder()

@@ -1,0 +1,60 @@
+"""
+Data Models and Ingestion Module
+
+This module handles data structures for identities and breach data,
+as well as ingestion from various sources.
+"""
+
+from typing import Dict, List, Optional
+from dataclasses import dataclass
+import pandas as pd
+import os
+
+@dataclass
+class Identity:
+    """
+    Represents an identity from a breach.
+    Follows Single Responsibility: Only holds data.
+    """
+    email: Optional[str] = None
+    username: Optional[str] = None
+    password: Optional[str] = None
+    recovery_phone: Optional[str] = None
+    breach_source: Optional[str] = None
+
+    def to_dict(self) -> Dict:
+        return {
+            'email': self.email,
+            'username': self.username,
+            'password': self.password,
+            'recovery_phone': self.recovery_phone,
+            'breach_source': self.breach_source
+        }
+
+class DataIngestionService:
+    """
+    Service for ingesting breach data.
+    Open-Closed: Can extend for new formats without modifying core.
+    """
+
+    def load_from_csv(self, file_path: str, breach_name: str) -> List[Identity]:
+        """
+        Load identities from a CSV file.
+        """
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"File not found: {file_path}")
+
+        df = pd.read_csv(file_path)
+        identities = []
+        for _, row in df.iterrows():
+            identity = Identity(
+                email=row.get('email'),
+                username=row.get('username'),
+                password=row.get('password'),
+                recovery_phone=row.get('recovery_phone'),
+                breach_source=breach_name
+            )
+            identities.append(identity)
+        return identities
+
+    # Future: Add load_from_api, load_from_json, etc.

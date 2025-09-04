@@ -1,0 +1,7 @@
+fastapi
+matplotlib
+networkx
+pandas
+scikit-learn
+streamlit
+uvicorn

@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 from dataclasses import dataclass
 import pandas as pd
 import os
+import io
 
 @dataclass
 class Identity:
@@ -39,14 +40,17 @@ class DataIngestionService:
     Open-Closed: Can extend for new formats without modifying core.
     """
 
-    def load_from_csv(self, file_path: str, breach_name: str) -> List[Identity]:
+    def load_from_csv(self, file_path_or_uploaded, breach_name: str) -> List[Identity]:
         """
-        Load identities from a CSV file.
+        Load identities from a CSV file path or Streamlit UploadedFile.
         """
-        if not os.path.exists(file_path):
-            raise FileNotFoundError(f"File not found: {file_path}")
-
-        df = pd.read_csv(file_path)
+        if isinstance(file_path_or_uploaded, str):
+            if not os.path.exists(file_path_or_uploaded):
+                raise FileNotFoundError(f"File not found: {file_path_or_uploaded}")
+            df = pd.read_csv(file_path_or_uploaded)
+        else:  # Streamlit UploadedFile
+            df = pd.read_csv(io.BytesIO(file_path_or_uploaded.read()))
+        
         identities = []
         for _, row in df.iterrows():
             identity = Identity(
@@ -54,7 +58,7 @@ class DataIngestionService:
                 username=row.get('username'),
                 password=row.get('password'),
                 recovery_phone=row.get('recovery_phone'),
-                ip_address=row.get('ip_address'),  # New field
+                ip_address=row.get('ip_address'),
                 breach_source=breach_name
             )
             identities.append(identity)
